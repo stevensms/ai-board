@@ -3,6 +3,8 @@ name: Refresh AI board
 on:
   schedule:
     - cron: '20 5,17 * * *'   # 13:20 / 01:20 北京时间
+  push:
+    branches: [main]          # 手动改页面/样式后推送即构建部署
   workflow_dispatch:
 
 permissions:
