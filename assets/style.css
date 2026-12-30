@@ -1,0 +1,150 @@
+/* AI 榜单与定价 — 独立子站样式。
+   基础样式与榜单组件均从 CC 门户（azure-control-center templates/portal/{base,leaderboards}.html）原样移植，
+   仅去掉门户导航/主题切换，保留同一套变量与组件类名，保证与源页面一致的渲染效果。 */
+:root{--font:"Segoe UI Variable Text","Segoe UI",-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei UI","Microsoft YaHei","Noto Sans SC",sans-serif;--mono:ui-monospace,"Cascadia Mono",SFMono-Regular,Menlo,Consolas,monospace;--radius:10px;--shadow:none}
+:root{color-scheme:light;--bg:#f2f4f6;--surface:#fff;--surface-alt:#eef1f4;--text:#172033;--muted:#5b6678;--line:#d9dee5;--blue:#1d4fc4;--soft:#e8eefb;--ok:#1d7f4e;--ok-soft:#e6f4ec;--off:#8c96a6;--warn:#a85800;--warn-soft:#fdf1e2;--crit:#c42b2b;--crit-soft:#fbe9e9}
+@media(prefers-color-scheme: dark){:root{color-scheme:dark;--bg:#0f141c;--surface:#161d28;--surface-alt:#1c2532;--text:#e4e9f0;--muted:#9aa6b8;--line:#2a3546;--blue:#8ab0ff;--soft:#1b2a45;--ok:#4cc38a;--ok-soft:#13291f;--off:#7d8798;--warn:#f0a643;--warn-soft:#2c2112;--crit:#f07171;--crit-soft:#321819}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 var(--font);-webkit-font-smoothing:antialiased}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:where(a,button,summary,input):focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px}
+h1{font-size:26px;line-height:1.2;margin:4px 0 6px;letter-spacing:-.02em;font-weight:700}
+h2{font-size:17px;margin:24px 0 10px;letter-spacing:-.01em}
+.muted{color:var(--muted)}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line)}
+th{font-size:12.5px;font-weight:600;color:var(--muted);background:var(--surface-alt)}
+tbody tr:last-child td{border-bottom:0}
+
+/* ---- 页面容器（替代门户的 main 包裹）---- */
+.ai-pager-note{font-size:13px;color:var(--muted)}
+.ai-board{--mark:#1d4fc4;font-variant-numeric:tabular-nums;max-width:1180px;margin:auto;padding:26px 18px 72px}
+@media(prefers-color-scheme: dark){.ai-board{--mark:#568cff}}
+@media(max-width:860px){.ai-board{padding:18px 14px 60px}th,td{padding:10px;font-size:13px}}
+@media(max-width:560px){body{font-size:16px}}
+@media(prefers-reduced-motion: reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
+/* ---- 榜单块（自 CC leaderboards.html 移植）---- */
+.ai-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.ai-head h1{margin:0}
+.ai-help{font-size:14px;color:var(--muted)}
+.ai-help summary{cursor:pointer;display:flex;gap:8px;align-items:center;min-height:44px;justify-content:flex-end;color:var(--text);font-weight:550}
+.ai-help summary::-webkit-details-marker{display:none}
+.ai-help summary::after{content:'+';font-size:19px;color:var(--blue)}
+.ai-help[open]{width:100%;padding:0 16px 10px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
+.ai-help[open] summary{justify-content:space-between}
+.ai-help[open] summary::after{content:'−'}
+.ai-help p{margin:4px 0 9px;max-width:76ch}
+.ai-tabs{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.ai-tabs a{display:inline-flex;align-items:center;justify-content:center;padding:0 17px;min-height:44px;font-weight:600;border-radius:7px;color:var(--muted)}
+.ai-tabs a:hover{background:var(--surface);text-decoration:none;color:var(--text)}
+.ai-tabs a[aria-current]{background:var(--text);color:var(--surface)}
+.ai-tabs a:last-child{margin-left:auto;color:var(--blue);background:var(--soft)}
+.ai-tabs a:last-child[aria-current]{background:var(--blue);color:var(--surface)}
+.ai-sheet{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
+.ai-caption,.ai-foot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 16px;padding:14px 18px;font-size:13px;color:var(--muted)}
+.ai-caption h2{font-size:17px;margin:0;color:var(--text)}
+.ai-caption>div{display:flex;gap:4px 14px;flex-wrap:wrap;align-items:baseline}
+.ai-source{display:flex;gap:6px;flex-wrap:wrap}
+.ai-source a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:7px;color:var(--muted);font-size:15px}
+.ai-source a[aria-current]{color:var(--blue);background:var(--soft);font-weight:650}
+.ai-warning,.ai-empty{padding:10px 18px;color:var(--warn);background:var(--warn-soft);font-size:14px}
+.ai-empty{padding:38px 18px;background:var(--surface-alt);color:var(--muted);text-align:center}
+.ai-sheet table{table-layout:fixed;white-space:normal}
+.ai-sheet th,.ai-sheet td{text-align:right;padding:10px 18px}
+.ai-sheet thead th{padding-block:0;white-space:nowrap;font-size:13px}
+.ai-sheet th a{min-height:44px;display:inline-flex;align-items:center;gap:5px;color:inherit}
+.ai-sheet th[aria-sort] a,.ai-sheet th a:hover{color:var(--blue)}
+.ai-sheet .ai-rank{width:9%;text-align:center;padding-inline:4px}
+.ai-sheet .ai-model{text-align:left;width:29%;overflow-wrap:anywhere}
+.ai-sheet .ai-pricing .ai-model{width:40%}
+.ai-sheet tbody th{background:none;color:var(--text);font-size:15px;line-height:1.35;font-weight:600}
+.ai-sheet tbody tr:last-child th{border-bottom:none}
+.ai-sheet small{font-size:12.5px;color:var(--muted);font-weight:400;display:block;margin-top:3px}
+.ai-sheet tbody tr:is(:hover,:focus-within){background:color-mix(in srgb,var(--soft) 55%,transparent)}
+.ai-score{font-weight:650}
+.ai-sheet .ai-range{width:20%;padding-inline:10px}
+.ai-scale{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:400}
+.ai-track{position:relative;display:block;height:36px;cursor:help}
+.ai-track::before,.ai-track i,.ai-track b{content:'';position:absolute;top:50%;transform:translateY(-50%)}
+.ai-track::before{inset-inline:0;height:1px;background:var(--line)}
+.ai-track i{height:2px;background:var(--mark)}
+.ai-track b{height:9px;width:9px;border-radius:50%;background:var(--mark);margin-left:-4.5px}
+.ai-track span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:var(--text);color:var(--surface);padding:4px 9px;border-radius:5px;white-space:nowrap;font-size:13px;z-index:1;opacity:0;pointer-events:none}
+.ai-track:is(:hover,:focus) span{opacity:1}
+.ai-sheet .ai-compact{display:none}
+.ai-number{white-space:nowrap}
+.ai-sheet thead th.ai-intelligence{white-space:normal;line-height:1.2}
+.ai-foot{font-size:12.5px;border-top:1px solid var(--line)}
+.ai-search{display:flex;gap:8px;align-items:center;padding:12px 18px;border-top:1px solid var(--line)}
+.ai-search input[type=search]{flex:1;min-width:0;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--text);font-size:15px;font-family:inherit}
+.ai-search button{min-height:44px;padding:0 18px;border:0;border-radius:7px;background:var(--blue);color:var(--surface);font-size:15px;font-weight:600;cursor:pointer}
+.ai-search a{color:var(--muted);font-size:14px;padding:0 4px}
+.ai-pager{display:flex;justify-content:center;gap:14px;align-items:center;padding:12px 18px;font-size:14px;color:var(--muted);border-top:1px solid var(--line)}
+.ai-pager{flex-wrap:wrap;row-gap:6px}
+.ai-pager a{color:var(--blue);font-weight:600}
+.ai-page-numbers{display:flex;flex:1 0 100%;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px;font-variant-numeric:tabular-nums}
+.ai-page-numbers a,.ai-page-numbers [aria-current]{display:inline-flex;align-items:center;justify-content:center;min-width:36px;min-height:38px;border-radius:8px}
+.ai-page-numbers a:hover{background:var(--soft);text-decoration:none}
+.ai-page-numbers [aria-current]{background:var(--blue);color:var(--surface);font-weight:700}
+.ai-page-numbers .last-page{padding:0 8px;white-space:nowrap}
+@media(max-width:760px){.ai-page-numbers a,.ai-page-numbers [aria-current]{min-width:40px;min-height:44px}}
+.ai-divider th{background:var(--surface-alt);color:var(--muted);font-size:13px;font-weight:600;text-align:left;padding:9px 18px}
+.ai-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:0 18px 12px}
+.ai-chips-label{color:var(--muted);font-size:13px}
+.ai-search-tip{padding:0 16px 10px;color:var(--muted);font-size:12px}
+#aa-count{overflow-wrap:anywhere}
+.ai-chip{display:inline-flex;align-items:center;min-height:34px;padding:0 13px;border:1px solid var(--line);border-radius:99px;font-size:13.5px;color:var(--blue);background:var(--surface)}
+.ai-chip:hover{background:var(--soft);text-decoration:none}
+.ai-chip[aria-current]{background:var(--soft);font-weight:650}
+@media(max-width:760px){.ai-search{padding:10px 12px}.ai-pager{padding:10px 12px;gap:10px}.ai-chips{padding:0 12px 10px}}
+@media(max-width:980px){
+  .ai-sheet th,.ai-sheet td{padding:10px 9px}
+  .ai-sheet .ai-range{width:17%}
+  .ai-scale span:nth-child(2){display:none}
+  .ai-tabs a{padding:0 12px}
+}
+@media(max-width:760px){
+  .ai-range,.ai-samples{display:none}
+  .ai-sheet .ai-compact{display:block}
+  .ai-sheet .ai-model,.ai-sheet .ai-pricing .ai-model{width:36%}
+  .ai-sheet .ai-rank{width:10%}
+  .ai-caption,.ai-foot{padding:12px}
+  .ai-caption h2{font-size:16px}
+  .ai-caption>div{gap:4px 10px}
+  .ai-sheet .ai-score{width:19%}
+  .ai-tabs{gap:1px}
+  .ai-tabs a{padding:0 8px;font-size:14px}
+}
+@media(max-width:520px){
+  .ai-head h1{font-size:21px}
+  .ai-head{margin-bottom:6px}
+  .ai-tabs{justify-content:space-between}
+  .ai-tabs a{padding:0 6px}
+  .ai-tabs a:last-child{margin-left:0}
+  .ai-sheet{margin-top:10px}
+  .ai-sheet tbody th{font-size:14px}
+  .ai-sheet th,.ai-sheet td,.ai-sheet .ai-rank{padding:10px 4px;font-size:13px}
+  .ai-sheet thead th{font-size:12px}
+  .ai-sheet th a{gap:1px}
+  .ai-sheet small{font-size:11.5px}
+  .ai-sheet .ai-rank{width:11%}
+  .ai-sheet .ai-model{width:35%}
+  .ai-sheet .ai-score{width:18%}
+  .ai-sheet .ai-pricing .ai-model{width:33%;padding-left:8px}
+  .ai-sheet .ai-pricing .ai-cost{width:25%}
+  .ai-sheet tr>:last-child{padding-right:8px}
+  .ai-sheet .ai-number{font-size:12px;white-space:normal;overflow-wrap:anywhere}
+  .ai-caption{font-size:12px}
+}
+@media(max-width:370px){
+  .ai-tabs a{font-size:13px;padding-inline:4px}
+  .ai-sheet th,.ai-sheet td,.ai-sheet .ai-rank{padding-inline:2px}
+  .ai-sheet th a{font-size:11px}
+  .ai-sheet .ai-rank{width:12%}
+  .ai-sheet .ai-model{width:32%}
+  .ai-sheet .ai-pricing .ai-cost{width:24%}
+  .ai-sheet .ai-number{font-size:11.5px}
+}
+@media(forced-colors:active){.ai-track b,.ai-track i{background:CanvasText;forced-color-adjust:none}}

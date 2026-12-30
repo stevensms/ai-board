@@ -1,0 +1,73 @@
+name: Refresh AI board
+
+on:
+  schedule:
+    - cron: '20 5,17 * * *'   # 13:20 / 01:20 北京时间
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run tests
+        run: |
+          python3 -m unittest scripts.tests.test_refresh
+          python3 -m unittest scripts.tests.test_build_page
+      - name: Refresh snapshots
+        # 单组失败只标记该组并保留旧数据，失败详情看日志；仍继续构建部署
+        continue-on-error: true
+        env:
+          AA_API_KEY: ${{ secrets.AA_API_KEY }}
+        run: python3 -m scripts.refresh
+      - name: Build page data
+        run: python3 -m scripts.build_page
+      - name: Commit data
+        # GITHUB_TOKEN 的提交不会触发其他工作流（防递归），所以提交、构建、部署必须在同一 run 内完成
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          if git diff --cached --quiet; then
+            echo "no data change"
+          else
+            git commit -m "Refresh board data $(date -u '+%F %H:%M UTC')"
+            git push || { git pull --rebase --autostash && git push; } || echo "::warning::data commit not pushed"
+          fi
+      - name: Stage site
+        run: |
+          mkdir -p _site/data
+          cp index.html _site/
+          cp -r assets _site/assets
+          cp data/board.json _site/data/board.json
+          touch _site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

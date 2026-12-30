@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f2f4f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f141c" media="(prefers-color-scheme: dark)">
+<title>AI 榜单与定价</title>
+<meta name="description" content="Arena 文本/中文/编程/视觉/智能体分榜前 20、OpenRouter 与 Azure 模型单价、OpenRouter 实测速度与延迟、Artificial Analysis 智力榜。数据由 GitHub Actions 每 12 小时自动刷新。">
+<link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+<link rel="stylesheet" href="./assets/style.css">
+</head>
+<body>
+<div class="ai-board">
+  <div class="ai-head">
+    <h1>AI 榜单与定价</h1>
+    <details class="ai-help">
+      <summary>使用说明</summary>
+      <p><strong>怎么看排名？</strong> 每个分榜取 Arena 前 20 名。圆点是评分，横线是来源给出的评分区间，重叠时不宜只凭名次判断。智能体按会话统计，其余按票数统计，分数不能跨榜比较。</p>
+      <p><strong>怎么算价格？</strong> 单位是美元 / 百万 token。点表头可按列排序，原名次不变。榜单按厂商和基础型号匹配 OpenRouter，括号内为推理档位。未匹配显示「—」，不代表免费。</p>
+      <p><strong>选哪个渠道？</strong> OpenRouter 选取主流系列较新的付费文本型号，并自动并入 Arena 文本榜前十（均为付费文本型号）；Azure 只列美国东部 2 区可配对的全球标准价，分上下文时取短上下文。不含缓存、批量和其他附加费。「实测速度/延迟」为 OpenRouter 真实流量 p50。</p>
+      <p><strong>AA 指数是什么？</strong> Artificial Analysis 的 Intelligence Index（0–100，越高越强）。列内值经 OpenRouter 同步（仅部分模型）；「AA 榜」来自其官方 API、为完整模型列表。与 Arena 评分口径不同，只作横向对照。「AA 榜」支持搜索与分页（每页 20 个），可检索全部模型。注意：AA 为综合榜，模型粒度<strong>不分</strong> coding、视觉、代理等场景（其 Coding Agents 榜为产品粒度）；场景对比请看 Arena 各分榜。</p>
+      <p>榜单日期是 Arena 发布日期，采集时间为北京时间。更多参考：<a href="https://artificialanalysis.ai/leaderboards/models" target="_blank" rel="noopener">Artificial Analysis</a>、<a href="https://www.swebench.com/" target="_blank" rel="noopener">SWE-bench</a>、<a href="https://opencompass.org.cn/" target="_blank" rel="noopener">OpenCompass</a>。</p>
+    </details>
+  </div>
+  <nav class="ai-tabs" id="tabs" aria-label="切换榜单或定价"></nav>
+  <main id="sheet"><div class="ai-empty" role="status">正在加载数据…</div></main>
+  <noscript>
+    <style>#sheet{display:none}</style>
+    <div class="ai-empty" role="status">此页由 JavaScript 从 <a href="./data/board.json">data/board.json</a> 渲染，启用脚本后即可查看；数据由 GitHub Actions 每 12 小时自动刷新。</div>
+  </noscript>
+</div>
+<script src="/assets/home-pill.js" defer></script>
+<script src="./assets/app.js" defer></script>
+</body>
+</html>
